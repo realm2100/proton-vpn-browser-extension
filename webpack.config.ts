@@ -71,7 +71,7 @@ export default function (
 	const adaptToFirefox = (manifest: WebExtensionManifest) => {
 		manifest.browser_specific_settings = {
 			gecko: {
-				id: 'proton-vpn-free@firefox.fork',
+				id: 'proton-vpn-free@realm2100.local',
 				strict_min_version: '128.0',
 				// Required by AMO for new Firefox extension IDs; telemetry & crash reports are disabled
 				...({
