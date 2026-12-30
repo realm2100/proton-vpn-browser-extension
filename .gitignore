@@ -10,6 +10,7 @@ source.zip
 *.py
 *.d.ts
 *.zip
+*.xpi
 .npm
 .pnpm-store
 

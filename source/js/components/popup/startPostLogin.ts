@@ -51,6 +51,7 @@ import {getLastChoiceSetter} from './getLastChoiceSetter';
 import {getServerButtonsConfigurator} from './getServerButtonsConfigurator';
 import type {PreLoginContext} from './startPreLogin';
 import type {PopupState} from './PopupState';
+import {initForkPopup} from '../../fork/initForkPopup';
 
 /**
  * Second phase of the popup start: everything that needs a logged-in user,
@@ -391,6 +392,14 @@ export const startPostLogin = async (
 	);
 
 	configureDebugTools(area, restart);
+	initForkPopup({
+		area,
+		userTier,
+		logicals,
+		countries,
+		freeCountries,
+		refresh,
+	});
 
 	await finishPopupRendering(
 		area,

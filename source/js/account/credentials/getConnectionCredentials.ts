@@ -191,7 +191,7 @@ const fetchConnectionCredentialsRequest = async (
 
 		if (currentState.proxyEnabled && (stateData.error as ApiError)?.Warning) {
 			delete stateData.error;
-			setConnectedButton(stateData.server?.name);
+			setConnectedButton(stateData.server?.name, stateData.server?.exitCountry);
 		}
 
 		return credentials;

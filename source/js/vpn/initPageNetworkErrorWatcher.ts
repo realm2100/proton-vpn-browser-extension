@@ -8,6 +8,7 @@ import {
 	type PageNetworkErrorMessage,
 } from '../tools/pageNetworkError';
 import {triggerPromise} from '../tools/triggerPromise';
+import {recordForkProxyError} from '../fork/autoHop';
 
 const minimumInterval = milliSeconds.fromSeconds(5);
 
@@ -24,6 +25,8 @@ export const onPageError = (
 	details: {error?: string},
 	now = Date.now(),
 ): void => {
+	recordForkProxyError(details.error);
+
 	if (
 		!isConnectivityError(details.error) ||
 		now - lastRecordedTime < minimumInterval

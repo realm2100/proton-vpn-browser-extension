@@ -27,9 +27,9 @@ export const configureSearch = (
 	userContext: UserContext,
 	features: AllFeatures,
 	userTier: number,
-	isFreeTier: boolean,
+	_isFreeTier: boolean,
 	setServersHtml: (html: string, search?: string) => void,
-	refresh: () => void,
+	_refresh: () => void,
 	setRefresher: (refresher: () => void) => void,
 	configureArea: (slot: HTMLElement) => void,
 ) => {
@@ -91,15 +91,9 @@ export const configureSearch = (
 			feature,
 			...options,
 		});
-	setUpToggleButtonForFeature(features.secureCore, {
-		refresh,
-		upgradeNeeded: isFreeTier,
-	});
 	setUpToggleButtonForFeature(features.notification);
 	setUpToggleButtonForFeature(features.autoConnect);
-	setUpToggleButtonForFeature(features.telemetry);
 	setUpToggleButtonForFeature(features.recents, {
-		upgradeNeeded: isFreeTier,
 		refresh: (newValue) => {
 			if (!newValue) {
 				forgetLastChoices();
@@ -110,9 +104,6 @@ export const configureSearch = (
 					});
 			}
 		},
-	});
-	setUpToggleButtonForFeature(features.crashReport, {
-		buttonSelector: '.crash-button',
 	});
 	setUpToggleButtonForFeature(features.preventWebrtcLeak, {
 		refresh: async (newValue) => {
@@ -136,6 +127,6 @@ export const configureSearch = (
 				);
 			}
 		},
-		userTier <= 0,
+		false,
 	);
 };

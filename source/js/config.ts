@@ -21,7 +21,7 @@ export const hostname = new URL(baseAPIURL).hostname;
 
 export const excludeApiFromProxy = true;
 
-export const sentryDsn = baseConfig.sentry;
+export const sentryDsn = '';
 
 export const apiDomainsExclusion = [
 	hostname,
@@ -50,7 +50,7 @@ export const proxySecureCorePort = baseConfig.proxySecureCorePort;
 
 export const lastChoicesMemoryLimit = baseConfig.lastChoicesMemoryLimit;
 
-export const telemetryEnabled = true;
+export const telemetryEnabled = false;
 
 export const scheme = baseConfig.scheme as 'http' | 'https';
 
@@ -61,7 +61,7 @@ export const splitTunnelingEnabled = true;
 /** Proof of concept: spoof fingerprinting values while connected */
 export const fingerprintProtectionEnabled = true;
 
-export const secureCoreEnabled = true;
+export const secureCoreEnabled = false;
 
 export const autoConnectEnabled = true;
 
@@ -69,6 +69,6 @@ export const secureCoreQuickButtonEnabled = false;
 
 export const paidOnly = false;
 
-export const debug = true;
+export const debug = false;
 
-export const simplifiedUi = true;
+export const simplifiedUi = false;

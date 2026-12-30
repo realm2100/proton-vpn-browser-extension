@@ -1,0 +1,127 @@
+@use './sizes' as *;
+
+/* Fork-isolated styles & UI cleanup (keeps source/popup.html and source/css/popup.scss clean for rebasing) */
+
+/* Hide unusable paid features, upgrade/upsell flows, telemetry, crash reports, Brave warning, and rating modal */
+.secure-core-action-block,
+.secure-core-container,
+.quick-connect-button-subtitle,
+.domains-list-warning,
+.telemetry-block,
+.crash-reports-block,
+[data-open-account-page='vpn'],
+[data-page='upgrade'],
+[data-page='server-change-remaining-time'],
+[data-page='about-free-connections'],
+#rate-us {
+	display: none !important;
+}
+
+/* Numeric load % next to circular indicator & on country rows */
+.load-block {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 60px;
+}
+
+.load-percentage {
+	margin: 0 2px 0 0;
+	flex-shrink: 0;
+}
+
+.load-text {
+	font-size: 0.78em;
+	font-variant-numeric: tabular-nums;
+	min-width: 28px;
+}
+
+.country-load {
+	font-size: 0.78em;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-weak);
+	margin-left: 8px;
+	flex: 0 0 auto;
+}
+
+/* Manual refresh server loads button in .filters-bar */
+.refresh-loads-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	margin-left: 6px;
+	padding: 0;
+	border: 1px solid var(--border-border-norm);
+	border-radius: $border-radius;
+	background: var(--bg-weak);
+	color: var(--text-norm);
+	cursor: pointer;
+	flex: 0 0 auto;
+
+	&:hover:not(:disabled) {
+		border-color: var(--primary-color);
+		color: var(--primary-color-lighted);
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
+	svg {
+		fill: currentcolor;
+	}
+
+	&.loading svg {
+		animation: fork-spin 0.8s linear infinite;
+	}
+}
+
+@keyframes fork-spin {
+	from {
+		transform: rotate(0deg);
+	}
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Favorite country star toggle on country rows */
+.favorite-country-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	margin-right: 2px;
+	border: none;
+	border-radius: $border-radius;
+	background: transparent;
+	color: var(--text-weak);
+	cursor: pointer;
+
+	.star-icon {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.8;
+		stroke-linejoin: round;
+	}
+
+	&:hover {
+		color: #f5b82e;
+	}
+
+	&.active {
+		color: #f5b82e;
+
+		.star-icon {
+			fill: currentcolor;
+		}
+	}
+}

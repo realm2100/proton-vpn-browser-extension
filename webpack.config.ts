@@ -9,13 +9,13 @@ import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
-import {SentryReleaseFilesPlugin} from './sentry-upload.ts';
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-expect-error
-import {appVersion, baseDomainURL} from './config.ts';
+import {baseDomainURL} from './config.ts';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 import * as specTokens from './source/js/fingerprint/specTokens.ts';
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import {createForkOverridePlugin} from './source/js/fork/webpackForkPlugin.ts';
 
 type ManifestV3 = chrome.runtime.ManifestV3;
 type WebExtensionManifest = browser._manifest.WebExtensionManifest;
@@ -46,7 +46,13 @@ export default function (
 					'**/locales/.locale-state.metadata',
 					'**/locales/config/locales.json',
 					// Only Firefox declares options_ui (see adaptToFirefox)
-					...(options.gecko ? [] : ['**/options.html']),
+					...(options.gecko
+						? [
+								'**/img/worldwide-coverage*.png',
+								'**/img/rate-us.svg',
+								'**/img/vpn-plus.svg',
+							]
+						: ['**/options.html']),
 				],
 			},
 		},
@@ -65,8 +71,14 @@ export default function (
 	const adaptToFirefox = (manifest: WebExtensionManifest) => {
 		manifest.browser_specific_settings = {
 			gecko: {
-				id: 'vpn@proton.ch',
-				strict_min_version: '109.0',
+				id: 'proton-vpn-free@firefox.fork',
+				strict_min_version: '128.0',
+				// Required by AMO for new Firefox extension IDs; telemetry & crash reports are disabled
+				...({
+					data_collection_permissions: {
+						required: ['none'],
+					},
+				} as Record<string, unknown>),
 			},
 		};
 		manifest.optional_permissions = ['proxy'];
@@ -138,6 +150,7 @@ export default function (
 	}
 
 	const plugins: {apply(compiler: Compiler): void}[] = [
+		createForkOverridePlugin(__dirname),
 		new CopyWebpackPlugin({
 			patterns: copy,
 		}),
@@ -192,41 +205,11 @@ export default function (
 		minimizers.push(new CssMinimizerPlugin());
 	}
 
-	// Upload source maps only for GitLab tag pipelines (releases): every build of
-	// the same version uploads to the same release + dist, so the last one wins
-	const releaseTag = process.env['CI_COMMIT_TAG'] || null;
-	const sentryAuthToken =
-		(releaseTag && process.env['SENTRY_AUTH_TOKEN']) || null;
-
-	console.log(
-		sentryAuthToken
-			? `Tag ${releaseTag}: uploading source maps to Sentry`
-			: 'Not a tag pipeline or SENTRY_AUTH_TOKEN missing: skipping Sentry source maps upload',
-	);
-
-	if (sentryAuthToken) {
-		plugins.push(
-			new SentryReleaseFilesPlugin({
-				authToken: sentryAuthToken,
-				url: 'https://sentry-new.protontech.ch',
-				org: 'proton',
-				project: 'bex-vpn',
-				// Must match `release` and `dist` set in source/js/tools/sentry.ts
-				release: `browser-vpn@${appVersion}`,
-				dist: options.gecko ? 'firefox' : 'chromium',
-				// Matches chrome-extension://<id>/js/... and moz-extension://<id>/js/...
-				urlPrefix: '~/',
-				// Webpack bundles and their maps only (not js/fp/, js/translation/...)
-				test: /^js\/[^/]+\.js(\.map)?$/,
-			}),
-		);
-	}
-
 	return {
-		target: ['web', 'es5'],
+		target: options.gecko ? ['web', 'es2022'] : ['web', 'es5'],
 		stats: dev ? 'minimal' : 'errors-only',
 		entry: {
-			service: './source/js/service.ts',
+			...(options.gecko ? {} : {service: './source/js/service.ts'}),
 			background: './source/js/background.ts',
 			onboarding: './source/js/onboarding.ts',
 			options: './source/js/options.ts',
@@ -234,7 +217,7 @@ export default function (
 			fingerprint: './source/js/fingerprint.ts',
 			'fingerprint-relay': './source/js/fingerprint-relay.ts',
 			transmit: './source/js/transmit.ts',
-			['css/popup']: './source/css/popup.scss',
+			['css/popup']: ['./source/css/popup.scss', './source/css/fork.scss'],
 			['css/onboarding']: './source/css/onboarding.scss',
 			['css/options']: './source/css/options.scss',
 		},
@@ -274,6 +257,7 @@ export default function (
 							// Bundles need no .d.ts, and with noEmitOnError, declaration
 							// diagnostics run for each file (~3 min vs ~30 s per build)
 							declaration: false,
+							...(options.gecko ? {target: 'ES2022'} : {}),
 						},
 					},
 				},
@@ -288,11 +272,6 @@ export default function (
 				},
 			],
 		},
-		...(dev
-			? {devtool: 'source-map'}
-			: sentryAuthToken
-				? // Maps for Sentry only: no sourceMappingURL in the shipped JS
-					{devtool: 'hidden-source-map'}
-				: {}),
+		...(dev ? {devtool: 'source-map'} : {}),
 	};
 }

@@ -60,6 +60,15 @@ export const attachLogicalIntoCountryList = (
 
 	infos.needUpgrade = infos.needUpgrade && userTier < logical.Tier;
 
+	const load = typeof logical.Load === 'number' ? logical.Load : undefined;
+
+	if (
+		typeof load === 'number' &&
+		(typeof infos.minLoad !== 'number' || load < infos.minLoad)
+	) {
+		infos.minLoad = load;
+	}
+
 	const group =
 		infos.groups[groupEnglishName] ||
 		(infos.groups[groupEnglishName] = {
@@ -70,5 +79,13 @@ export const attachLogicalIntoCountryList = (
 			logicals: [],
 		});
 	group.needUpgrade = group.needUpgrade && userTier < logical.Tier;
+
+	if (
+		typeof load === 'number' &&
+		(typeof group.minLoad !== 'number' || load < group.minLoad)
+	) {
+		group.minLoad = load;
+	}
+
 	(group.logicals || (group.logicals = [])).push(logical);
 };

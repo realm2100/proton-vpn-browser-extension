@@ -14,6 +14,7 @@ export type CountryItem = {
 	name: string;
 	englishName: string;
 	needUpgrade: boolean;
+	minLoad?: number;
 	score?: number;
 	logicals?: Logical[];
 	groups?: CountryList;
@@ -25,6 +26,7 @@ const sorter = new Sorter<string, CountryItem>(
 )
 	.asc('needUpgrade')
 	.desc('searchScore')
+	.asc('minLoad')
 	.desc('score')
 	.asc('name');
 
@@ -92,8 +94,8 @@ export const countryFilteredList = (
 							.filter(predicate)
 							.sort(
 								(a, b) =>
-									comp(userTier < a.Tier, userTier < b.Tier) ||
 									comp(b.SearchScore, a.SearchScore) ||
+									comp(a.Load, b.Load) ||
 									comp(a.Name, b.Name),
 							),
 					userTier > 0 && secureCoreValue,

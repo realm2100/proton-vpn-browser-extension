@@ -47,6 +47,7 @@ export const cityList = (
 				name: group.name,
 				englishName: group.englishName,
 				needUpgrade: group.needUpgrade,
+				minLoad: group.minLoad,
 				type: group.type,
 				score: group.score,
 				searchScore: group.searchScore,
@@ -90,8 +91,8 @@ export const cityList = (
 						.filter(secureCorePredicate)
 						.sort(
 							(a, b) =>
-								comp(userTier < a.Tier, userTier < b.Tier) ||
 								comp(b.SearchScore, a.SearchScore) ||
+								comp(a.Load, b.Load) ||
 								comp(a.Name, b.Name),
 						),
 				userTier > 0 && secureCore.value,

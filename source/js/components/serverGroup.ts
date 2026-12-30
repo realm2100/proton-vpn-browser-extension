@@ -3,18 +3,14 @@ import {serverList} from './serverList';
 import type {Logical} from '../vpn/Logical';
 import type {CountryItem} from './countryList';
 import {getKeysAndValues} from '../tools/getKeysAndValues';
-import {needUpgrade} from '../vpn/needUpgrade';
-import {upgradeButton} from './upgradeButton';
 import {connectionAttributes, describeButton} from './connectionButton';
 import {expandButton} from './expendButton';
 import {c, msgid} from '../tools/translate';
-import {paidOnly, simplifiedUi} from '../config';
 import {getCountryFlag} from '../tools/getCountryFlag';
 import {maintenanceIcon} from '../tools/maintenanceIcon';
 import {unsafeRandom} from '../tools/random';
 import {isLogicalUp} from '../vpn/getLogicals';
 import type {UserContext} from '../account/user/UserContext';
-import {upgradeAttributes} from '../account/upgradeAttributes';
 import {Feature} from '../vpn/Feature';
 
 const hasStreamingLogical = (logicals: Logical[]) =>
@@ -43,10 +39,10 @@ export const formatGroup = (
 	return `
 		<div
 			class="servers-group${hasStreamingLogical(logicals) ? ' with-tooltip' : ''} ${className || 'group-logicals'}"
-			${simplifiedUi && userContext.tier <= 0 ? upgradeAttributes : connectionAttributes(extraAttributes)}
+			${connectionAttributes(extraAttributes)}
 		>
 			<div class="server-type group-section">${title}</div>
-			<div class="server-items">${serverList(userContext, logicals, title, secureCore, skipSorting)}</div>
+			<div class="server-items">${serverList(userContext, logicals, title, false, skipSorting)}</div>
 		</div>
 	`;
 };
@@ -105,7 +101,7 @@ const formatGroups = (
 	userContext: UserContext,
 	countryCode: string,
 	renderSubGroup: SubGroupRenderer,
-	upgradeNeeded: boolean,
+	_upgradeNeeded: boolean,
 	groups: (CountryItem | undefined)[],
 	showFlag = false,
 ): string[] =>
@@ -126,25 +122,20 @@ const formatGroups = (
 		const id = `expand-${countryCode}-${`${unsafeRandom()}`.substring(2)}`;
 		const up = isGroupUp(group, userContext);
 		const cityName = group.name;
-		const grayOutButton = simplifiedUi && userContext.tier <= 0;
-		const subscriptionNeeded =
-			(simplifiedUi && userContext.tier <= 0) || upgradeNeeded;
-		const unconnectable = subscriptionNeeded || !up;
+		const unconnectable = !up;
 
 		return `
 			<div class="servers-group" data-tier="${getMinTier(group)}" data-country-code="${countryCode}">
-				<div class="server-type list-item-box${grayOutButton ? ' gray-out' : ''}">
+				<div class="server-type list-item-box">
 					<button
 						class="flex flex-1 text-left group-button button-light-hover connect-option${unconnectable ? '' : ' connect-clickable'}${up ? '' : ' in-maintenance'}"
 						${describeButton(c('Action: City-level button').t`Connect to ${cityName}`)}
 						${
 							up
-								? subscriptionNeeded
-									? upgradeAttributes
-									: connectionAttributes({
-											exitCountry: countryCode,
-											subGroup: group.englishName,
-										})
+								? connectionAttributes({
+										exitCountry: countryCode,
+										subGroup: group.englishName,
+									})
 								: ''
 						}
 					>
@@ -159,20 +150,13 @@ const formatGroups = (
 						</div>
 					</button>
 					<div class="button-box">
-						${
-							up
-								? (simplifiedUi && userContext.tier <= 0) ||
-									(!paidOnly && upgradeNeeded)
-									? upgradeButton()
-									: '' // connectionButton({exitCountry: code})
-								: maintenanceIcon
-						}
+						${up ? '' : maintenanceIcon}
 						${expandButton(
 							{
 								exitCountry: countryCode,
 								subGroup: group.englishName,
 								subGroupName: group.name,
-								upgradeNeeded: upgradeNeeded ? 1 : 0,
+								upgradeNeeded: 0,
 								expand: id,
 							},
 							c('Action').t`Select a server in ${cityName}`,
@@ -190,7 +174,6 @@ const getGroupParts = (
 	const groups = group.groups || {};
 	const freeGroup = groups['Free'];
 	const torGroup = groups['Tor'];
-	const secureCoreGroup = groups['SecureCore'];
 	const otherGroup = groups['Other'];
 	const restGroups = getKeysAndValues(groups)
 		.filter(
@@ -201,7 +184,6 @@ const getGroupParts = (
 	return [
 		[c('Label').t`Free servers`, [freeGroup]],
 		[c('Label').t`Cities`, restGroups],
-		[c('Info').t`Secure Core`, [secureCoreGroup]],
 		[c('Label').t`Other`, [torGroup, otherGroup]],
 	];
 };
@@ -221,7 +203,7 @@ const formatSections = (
 			userContext,
 			countryCode,
 			renderSubGroup,
-			items.every((g) => needUpgrade(userContext.tier, g)),
+			false,
 			list,
 			showFlagOnGroups,
 		);

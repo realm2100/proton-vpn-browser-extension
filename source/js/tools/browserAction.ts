@@ -4,6 +4,7 @@ import {c} from './translate';
 import {getRuntime} from './getRuntime';
 import {getBrowserSubType} from './getBrowserSubType';
 import {delay} from './delay';
+import {getKillSwitchActive} from '../fork/killSwitch';
 
 const iconRetryDelay = 1_000;
 
@@ -99,7 +100,38 @@ const applyIcon = async (
 	}
 };
 
-const setIcon = (icon: string, title?: string): void => {
+const setBadge = (
+	action: typeof chrome.action,
+	badgeText: string | undefined,
+	badgeColor = '#1ea885',
+): void => {
+	const text = badgeText ? badgeText.slice(0, 2).toUpperCase() : '';
+
+	if (typeof action.setBadgeText === 'function') {
+		triggerPromise(action.setBadgeText({text}));
+	}
+
+	if (text) {
+		if (typeof action.setBadgeBackgroundColor === 'function') {
+			triggerPromise(action.setBadgeBackgroundColor({color: badgeColor}));
+		}
+
+		const firefoxAction = action as typeof action & {
+			setBadgeTextColor?: (details: {color: string}) => Promise<void>;
+		};
+
+		if (typeof firefoxAction.setBadgeTextColor === 'function') {
+			triggerPromise(firefoxAction.setBadgeTextColor({color: '#ffffff'}));
+		}
+	}
+};
+
+const setIcon = (
+	icon: string,
+	title?: string,
+	badgeText?: string,
+	badgeColor?: string,
+): void => {
 	const runtime = getRuntime();
 
 	if (!runtime) {
@@ -119,6 +151,8 @@ const setIcon = (icon: string, title?: string): void => {
 	if (typeof title === 'string') {
 		triggerPromise(action.setTitle({title}));
 	}
+
+	setBadge(action, badgeText, badgeColor);
 };
 
 const states = {
@@ -134,7 +168,11 @@ const states = {
 
 let blinkTimeout: NodeJS.Timeout | undefined = undefined;
 
-export const setButton = (state: keyof typeof states, title?: string): void => {
+export const setButton = (
+	state: keyof typeof states,
+	title?: string,
+	badgeText?: string,
+): void => {
 	if (blinkTimeout) {
 		clearTimeout(blinkTimeout);
 	}
@@ -143,6 +181,8 @@ export const setButton = (state: keyof typeof states, title?: string): void => {
 	const hoverText =
 		// translator: This is the hover tooltip of the browser extension button, ${status} can be "Unprotected", "Protected - Paris #12", etc.
 		c('Status').t`Proton VPN: ${status}`;
+
+	const killSwitchBlocking = state !== 'on' && getKillSwitchActive();
 
 	setIcon(
 		`state-${
@@ -155,7 +195,9 @@ export const setButton = (state: keyof typeof states, title?: string): void => {
 				} as Record<keyof typeof states, string>
 			)[state] || state
 		}.png`,
-		hoverText,
+		killSwitchBlocking ? `${hoverText} (Kill Switch active)` : hoverText,
+		state === 'on' ? badgeText : killSwitchBlocking ? 'KS' : undefined,
+		killSwitchBlocking ? '#dc3251' : '#1ea885',
 	);
 
 	if (state === 'connecting') {
@@ -163,7 +205,7 @@ export const setButton = (state: keyof typeof states, title?: string): void => {
 			setIcon(`state-unprotected-1.png`, hoverText);
 
 			blinkTimeout = setTimeout(() => {
-				setButton(state, title);
+				setButton(state, title, badgeText);
 			}, 700);
 		}, 700);
 	}

@@ -16,6 +16,7 @@ import {setProxyToWaiterHost} from './tools/proxy';
 import {usesFirefoxProxySettings} from './vpn/proxy/usesFirefoxProxySettings';
 import {initPrivateWindowsNotification} from './vpn/privateWindows/initPrivateWindowsNotification';
 import {initFingerprintProtection} from './fingerprint/initFingerprintProtection';
+import {initForkBackground} from './fork/initForkBackground';
 
 // In Firefox, proxy.onRequest holds requests until the state is restored
 // (see setupHandleProxyRequest), a dead-end would make them fail instead
@@ -38,3 +39,4 @@ initIdleWatcher();
 initPageNetworkErrorWatcher();
 detectCensorship();
 initFingerprintProtection();
+initForkBackground();

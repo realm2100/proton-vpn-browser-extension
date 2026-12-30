@@ -6,8 +6,15 @@ import {notifyStateChange} from '../../tools/notifyStateChange';
 import {c} from '../../tools/translate';
 
 /** Show the extension button as protected by the given server */
-export const setConnectedButton = (serverName: string | undefined): void => {
-	setButton('on', `${c('Label').t`Protected`} - ${serverName || ''}`);
+export const setConnectedButton = (
+	serverName: string | undefined,
+	exitCountry?: string,
+): void => {
+	setButton(
+		'on',
+		`${c('Label').t`Protected`} - ${serverName || ''}`,
+		exitCountry,
+	);
 };
 
 /** Tell the UI (popup and extension button) the connection is established */
@@ -16,7 +23,7 @@ export const notifyConnected = (
 	error: ApiError | Error | ErrorDump | undefined,
 ): void => {
 	notifyStateChange('connected', {server, error});
-	setConnectedButton(server?.name);
+	setConnectedButton(server?.name, server?.exitCountry);
 };
 
 /** Tell the UI (popup and extension button) the connection is in progress */

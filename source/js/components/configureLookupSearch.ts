@@ -79,6 +79,10 @@ class LookupRequest {
 			signal: this.abort.signal,
 		});
 
+		if (result && result.Tier > 0) {
+			return undefined;
+		}
+
 		if (result && !isLogicalConnectable(result)) {
 			throw new Error(this.getUnsupportedLogicalErrorMessage(result));
 		}

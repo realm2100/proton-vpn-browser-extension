@@ -6,6 +6,7 @@ import {initProxySettingsWatcher} from '../vpn/proxy/initProxySettingsWatcher';
 import {isApiRequest} from '../vpn/proxy/proxyExclusion';
 import {isBrowserDnsOverHttpsRequest} from '../vpn/proxy/isBrowserDnsOverHttpsRequest';
 import {waiterHostProxyInfo} from '../vpn/proxy/waiterHost';
+import {handleKillSwitchProxyRequest} from '../fork/killSwitch';
 import {delay} from './delay';
 import {milliSeconds} from './milliSeconds';
 import OnRequestDetails = browser.proxy._OnRequestDetails;
@@ -40,8 +41,13 @@ export const markProxyRoutingReady = (): void => {
  * undefined (as returned when the state does not handle proxy requests)
  * makes Firefox use proxy.settings, which are cleared when not connected.
  */
-const routeRequest = (requestInfo: OnRequestDetails): ProxyRequestResult =>
-	getCurrentStateIfDefined()?.handleProxyRequest?.(requestInfo);
+const routeRequest = (requestInfo: OnRequestDetails): ProxyRequestResult => {
+	const result = getCurrentStateIfDefined()?.handleProxyRequest?.(requestInfo);
+
+	return typeof result === 'undefined'
+		? handleKillSwitchProxyRequest(requestInfo)
+		: result;
+};
 
 const handleProxyRequest = (
 	requestInfo: OnRequestDetails,
