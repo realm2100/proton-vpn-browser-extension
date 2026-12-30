@@ -78,6 +78,14 @@ export const createForkOverridePlugin = (rootDir: string) => {
 			resolve(rootDir, 'source/js/vpn/getLoadsMaxAge.ts'),
 			resolve(overridesDir, 'getLoadsMaxAge.ts'),
 		],
+		[
+			resolve(rootDir, 'source/js/vpn/proxy/isBrowserDnsOverHttpsRequest.ts'),
+			resolve(overridesDir, 'isBrowserDnsOverHttpsRequest.ts'),
+		],
+		[
+			resolve(rootDir, 'source/js/vpn/proxy/getProxyInfoForRequest.ts'),
+			resolve(overridesDir, 'getProxyInfoForRequest.ts'),
+		],
 	]);
 
 	return {
